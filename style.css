@@ -69,3 +69,14 @@ h1{
     margin-top:8px;
     font-size:14px;
 }
+
+.date{
+    color:#999;
+    font-size:12px;
+    margin-bottom:6px;
+}
+
+.visited{
+    margin-top:8px;
+    font-size:14px;
+}
