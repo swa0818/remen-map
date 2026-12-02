@@ -122,22 +122,44 @@ function createAreaFilter(){
 
 }
 
-function drawMap(){
+let markers = [];
 
-    shops.forEach(shop => {
+function drawMap(shopsToShow){
 
-        if(isNaN(shop.lat) || isNaN(shop.lng)) return;
+    markers.forEach(marker=>{
+        map.removeLayer(marker);
+    });
 
-        L.marker([shop.lat, shop.lng])
-        .addTo(map)
-        .bindPopup(`
-            <b>${shop.name}</b><br>
-            ${shop.area}<br>
-            ${shop.address}
-        `);
+    markers = [];
+
+    shopsToShow.forEach(shop => {
+
+        if(isNaN(shop.lat) || isNaN(shop.lng))
+            return;
+
+        const marker =
+            L.marker([shop.lat, shop.lng])
+            .addTo(map)
+            .bindPopup(`
+                <b>${shop.name}</b><br>
+                ${shop.area}<br>
+                ${shop.address}
+            `);
+
+        markers.push(marker);
 
     });
 
+    if(markers.length > 0){
+
+        const group =
+            L.featureGroup(markers);
+
+        map.fitBounds(
+            group.getBounds(),
+            {padding:[20,20]}
+        );
+    }
 }
 
 function filterShops(){
@@ -183,6 +205,7 @@ function filterShops(){
         });
 
     drawList(filtered);
+    drawMap(filtered);
 
 }
 function drawList(shopsToShow){
