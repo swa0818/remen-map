@@ -74,6 +74,7 @@ fetch('data.csv')
             link: cols[7]?.trim(),
             area: cols[8]?.trim(),
             visited: cols[9]?.trim()
+            image: cols[10]?.trim()
         });
 
     }
@@ -184,9 +185,8 @@ function filterShops(){
     drawList(filtered);
 
 }
-
 function drawList(shopsToShow){
-    
+
     const total = shops.length;
 
     const visited =
@@ -195,11 +195,9 @@ function drawList(shopsToShow){
         ).length;
 
     document.getElementById('stats')
-    .innerHTML = `
-    来店済 ${visited}件 /
-    全${total}件
-    `;
-    
+    .innerHTML =
+    `来店済 ${visited}件 / 全${total}件`;
+
     const list =
         document.getElementById("list");
 
@@ -208,60 +206,67 @@ function drawList(shopsToShow){
     shopsToShow.forEach(shop => {
 
         list.innerHTML += `
-        <div class="shop">
 
-            <div class="date">
-                ${shop.date}
-            </div>
+<details class="shop">
 
-            <h3>
-                ${shop.name}
-            </h3>
+    <summary>
+        ${shop.name}
+    </summary>
 
-            <div class="area">
-                ${shop.area}
-            </div>
+    <div class="date">
+        ${shop.date}
+    </div>
 
-            <div class="address">
-                ${shop.address}
-            </div>
+    <div class="area">
+        ${shop.area}
+    </div>
 
-            <div class="visited">
-                 <label>
-                    <input
-                        type="checkbox"
-                        
-            onchange="toggleVisited('${shop.no}')"
-                        ${isVisited(shop) ? 
-            "checked" : ""}>
-                    来店済
-                </label>
-            </div>
+    <div class="address">
+        ${shop.address}
+    </div>
 
-            ${shop.note ?
-            `
-            <div class="note">
-                ${shop.note}
-            </div>
-            `
-            : ""}
+    ${shop.image ?
+    `
+    <img
+        src="${shop.image}"
+        class="shop-image">
+    `
+    : ""}
 
-            ${shop.link ?
-            `
-            <div class="note">
-                <a href="${shop.link}"
-                   target="_blank"
-                   rel="noopener noreferrer">
-                   関連リンク
-                </a>
-            </div>
-            `
-            : ""}
+    <div class="visited">
+        <label>
+            <input
+                type="checkbox"
+                onchange="toggleVisited('${shop.no}')"
+                ${isVisited(shop) ? "checked" : ""}>
+            来店済
+        </label>
+    </div>
 
-        </div>
+    ${shop.note ?
+    `
+    <div class="note">
+        ${shop.note}
+    </div>
+    `
+    : ""}
+
+    ${shop.link ?
+    `
+    <div class="note">
+        <a href="${shop.link}"
+           target="_blank">
+           関連リンク
+        </a>
+    </div>
+    `
+    : ""}
+
+</details>
+
         `;
-
     });
+}
 function isVisited(shop){
 
     const saved =
@@ -291,7 +296,6 @@ function toggleVisited(shopNo){
     }
 
     filterShops();
-}
 }
 
 </script>
