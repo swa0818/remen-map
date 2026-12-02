@@ -73,14 +73,14 @@ fetch('data.csv')
             note: cols[6]?.trim(),
             link: cols[7]?.trim(),
             area: cols[8]?.trim(),
-            visited: cols[9]?.trim()
+            visited: cols[9]?.trim(),
             image: cols[10]?.trim()
         });
 
     }
 
     createAreaFilter();
-    drawMap();
+    drawMap(shops);
     drawList(shops);
 
     document
