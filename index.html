@@ -1,1 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>こーさくラーメン日記</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+body{
+    margin:0;
+    font-family:sans-serif;
+}
+
+h1{
+    text-align:center;
+}
+
+#map{
+    height:400px;
+}
+
+#search{
+    width:95%;
+    margin:10px;
+    padding:10px;
+}
+
+.shop{
+    border-bottom:1px solid #ddd;
+    padding:10px;
+}
+
+.shop img{
+    width:100px;
+    border-radius:8px;
+}
+
+.area{
+    color:#666;
+    font-size:14px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🍜こーさくラーメン日記</h1>
+
+<input
+id="search"
+type="text"
+placeholder="店名検索">
+
+<div id="map"></div>
+
+<div id="list"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const map = L.map('map').setView([35.68,139.76],10);
+
+L.tileLayer(
+'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+    maxZoom:19
+}).addTo(map);
+
+fetch('data.csv')
+.then(response => response.text())
+.then(csv => {
+
+    const rows = csv.split('\n');
+
+    let shops = [];
+
+    for(let i=1;i<rows.length;i++){
+
+        const cols = rows[i].split(',');
+
+        if(cols.length < 9) continue;
+
+        shops.push({
+            no: cols[0],
+            date: cols[1],
+            name: cols[2],
+            address: cols[3],
+            lat: parseFloat(cols[4]),
+            lng: parseFloat(cols[5]),
+            note: cols[6],
+            area: cols[7],
+            image: cols[8]
+        });
+    }
+
+    drawList(shops);
+
+    shops.forEach(shop=>{
+
+        if(isNaN(shop.lat)) return;
+
+        L.marker([shop.lat,shop.lng])
+        .addTo(map)
+        .bindPopup(
+            "<b>"+shop.name+"</b><br>"+
+            shop.area
+        );
+    });
+
+    document
+        .getElementById("search")
+        .addEventListener("input",e=>{
+
+        const keyword =
+        e.target.value.toLowerCase();
+
+        const filtered =
+        shops.filter(shop=>
+            shop.name
+            .toLowerCase()
+            .includes(keyword)
+        );
+
+        drawList(filtered);
+
+    });
+
+});
+
+function drawList(shops){
+
+    const list =
+    document.getElementById("list");
+
+    list.innerHTML = "";
+
+    shops.forEach(shop=>{
+
+        list.innerHTML += `
+        <div class="shop">
+
+            <h3>${shop.name}</h3>
+
+            <div class="area">
+                ${shop.area}
+            </div>
+
+            <div>
+                ${shop.address}
+            </div>
+
+            <div>
+                ${shop.note}
+            </div>
+
+        </div>
+        `;
+    });
+}
+
+</script>
+
+</body>
+</html>
