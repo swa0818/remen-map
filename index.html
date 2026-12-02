@@ -11,7 +11,6 @@
 <link rel="stylesheet"
 href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-
 </head>
 
 <body>
@@ -22,6 +21,15 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 id="search"
 type="text"
 placeholder="店名検索">
+
+<select id="areaFilter">
+    <option value="">全エリア</option>
+</select>
+
+<label style="margin:10px;display:block;">
+    <input type="checkbox" id="visitedOnly">
+    来店済のみ表示
+</label>
 
 <div id="map"></div>
 
@@ -39,13 +47,13 @@ L.tileLayer(
     maxZoom:19
 }).addTo(map);
 
+let shops = [];
+
 fetch('data.csv')
 .then(response => response.text())
 .then(csv => {
 
     const rows = csv.split('\n');
-
-    let shops = [];
 
     for(let i=1;i<rows.length;i++){
 
@@ -62,43 +70,104 @@ fetch('data.csv')
             lng: parseFloat(cols[5]),
             note: cols[6],
             area: cols[7],
-            image: cols[8]
+            image: cols[8],
+            visited: cols[9] || ""
         });
     }
 
+    const areaFilter =
+        document.getElementById("areaFilter");
+
+    const areas =
+        [...new Set(shops.map(shop => shop.area))];
+
+    areas.sort();
+
+    areas.forEach(area => {
+
+        if(area){
+
+            areaFilter.innerHTML +=
+            `<option value="${area}">
+                ${area}
+            </option>`;
+        }
+
+    });
+
     drawList(shops);
 
-    shops.forEach(shop=>{
+    shops.forEach(shop => {
 
         if(isNaN(shop.lat)) return;
 
         L.marker([shop.lat,shop.lng])
         .addTo(map)
         .bindPopup(
-            "<b>"+shop.name+"</b><br>"+
-            shop.area
+            `<b>${shop.name}</b><br>${shop.area}`
         );
+
     });
 
     document
         .getElementById("search")
-        .addEventListener("input",e=>{
+        .addEventListener("input",filterShops);
 
-        const keyword =
-        e.target.value.toLowerCase();
+    document
+        .getElementById("areaFilter")
+        .addEventListener("change",filterShops);
 
-        const filtered =
-        shops.filter(shop=>
-            shop.name
-            .toLowerCase()
-            .includes(keyword)
-        );
-
-        drawList(filtered);
-
-    });
+    document
+        .getElementById("visitedOnly")
+        .addEventListener("change",filterShops);
 
 });
+
+function filterShops(){
+
+    const keyword =
+        document
+        .getElementById("search")
+        .value
+        .toLowerCase();
+
+    const area =
+        document
+        .getElementById("areaFilter")
+        .value;
+
+    const visitedOnly =
+        document
+        .getElementById("visitedOnly")
+        .checked;
+
+    const filtered =
+        shops.filter(shop => {
+
+            const nameMatch =
+                shop.name
+                .toLowerCase()
+                .includes(keyword);
+
+            const areaMatch =
+                area === "" ||
+                shop.area === area;
+
+            const visitedMatch =
+                !visitedOnly ||
+                shop.visited === "TRUE";
+
+            return (
+                nameMatch &&
+                areaMatch &&
+                visitedMatch
+            );
+
+        });
+
+    drawList(filtered);
+
+}
 
 function drawList(shops){
 
@@ -107,33 +176,42 @@ function drawList(shops){
 
     list.innerHTML = "";
 
-    shops.forEach(shop=>{
+    shops.forEach(shop => {
 
         list.innerHTML += `
         <div class="shop">
 
-    <h3>${shop.name}</h3>
+            <div class="date">
+                ${shop.date}
+            </div>
 
-    <div class="area">
-        ${shop.area}
-    </div>
+            <h3>${shop.name}</h3>
 
-    <div class="address">
-        ${shop.address}
-    </div>
+            <div class="area">
+                ${shop.area}
+            </div>
 
-    <div class="note">
-        ${shop.note}
-    </div>
+            <div class="address">
+                ${shop.address}
+            </div>
 
-</div>
+            <div class="visited">
+                <input
+                    type="checkbox"
+                    disabled
+                    ${shop.visited==="TRUE" ? "checked" : ""}>
+                来店済
+            </div>
+
+            <div class="note">
+                ${shop.note}
+            </div>
 
         </div>
         `;
     });
 }
 
-    
 </script>
 
 </body>
