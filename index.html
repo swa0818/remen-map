@@ -37,4 +37,216 @@ placeholder="店名検索">
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<script
+<script>
+
+const map = L.map('map').setView([35.68,139.76],10);
+
+L.tileLayer(
+'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+    maxZoom:19
+}).addTo(map);
+
+let shops = [];
+
+fetch('data.csv')
+.then(response => response.text())
+.then(csv => {
+
+    const rows = csv.split('\n');
+
+    for(let i=1;i<rows.length;i++){
+
+        const cols = rows[i].split(',');
+
+        if(cols.length < 10) continue;
+
+        shops.push({
+            no: cols[0]?.trim(),
+            date: cols[1]?.trim(),
+            name: cols[2]?.trim(),
+            address: cols[3]?.trim(),
+            lat: parseFloat(cols[4]),
+            lng: parseFloat(cols[5]),
+            note: cols[6]?.trim(),
+            link: cols[7]?.trim(),
+            area: cols[8]?.trim(),
+            visited: cols[9]?.trim()
+        });
+
+    }
+
+    createAreaFilter();
+    drawMap();
+    drawList(shops);
+
+    document
+        .getElementById("search")
+        .addEventListener("input",filterShops);
+
+    document
+        .getElementById("areaFilter")
+        .addEventListener("change",filterShops);
+
+    document
+        .getElementById("visitedOnly")
+        .addEventListener("change",filterShops);
+
+});
+
+function createAreaFilter(){
+
+    const areaFilter =
+        document.getElementById("areaFilter");
+
+    const areas =
+        [...new Set(
+            shops
+            .map(shop => shop.area)
+            .filter(area => area)
+        )];
+
+    areas.sort();
+
+    areas.forEach(area => {
+
+        areaFilter.innerHTML +=
+        `<option value="${area}">
+            ${area}
+        </option>`;
+
+    });
+
+}
+
+function drawMap(){
+
+    shops.forEach(shop => {
+
+        if(isNaN(shop.lat) || isNaN(shop.lng)) return;
+
+        L.marker([shop.lat, shop.lng])
+        .addTo(map)
+        .bindPopup(`
+            <b>${shop.name}</b><br>
+            ${shop.area}<br>
+            ${shop.address}
+        `);
+
+    });
+
+}
+
+function filterShops(){
+
+    const keyword =
+        document
+        .getElementById("search")
+        .value
+        .toLowerCase();
+
+    const area =
+        document
+        .getElementById("areaFilter")
+        .value;
+
+    const visitedOnly =
+        document
+        .getElementById("visitedOnly")
+        .checked;
+
+    const filtered =
+        shops.filter(shop => {
+
+            const nameMatch =
+                shop.name
+                .toLowerCase()
+                .includes(keyword);
+
+            const areaMatch =
+                area === "" ||
+                shop.area === area;
+
+            const visitedMatch =
+                !visitedOnly ||
+                shop.visited === "TRUE";
+
+            return (
+                nameMatch &&
+                areaMatch &&
+                visitedMatch
+            );
+
+        });
+
+    drawList(filtered);
+
+}
+
+function drawList(shopsToShow){
+
+    const list =
+        document.getElementById("list");
+
+    list.innerHTML = "";
+
+    shopsToShow.forEach(shop => {
+
+        list.innerHTML += `
+        <div class="shop">
+
+            <div class="date">
+                ${shop.date}
+            </div>
+
+            <h3>
+                ${shop.name}
+            </h3>
+
+            <div class="area">
+                ${shop.area}
+            </div>
+
+            <div class="address">
+                ${shop.address}
+            </div>
+
+            <div class="visited">
+                <input
+                    type="checkbox"
+                    disabled
+                    ${shop.visited === "TRUE" ? "checked" : ""}>
+                来店済
+            </div>
+
+            ${shop.note ?
+            `
+            <div class="note">
+                ${shop.note}
+            </div>
+            `
+            : ""}
+
+            ${shop.link ?
+            `
+            <div class="note">
+                <a href="${shop.link}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                   関連リンク
+                </a>
+            </div>
+            `
+            : ""}
+
+        </div>
+        `;
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
