@@ -109,7 +109,31 @@ function createAreaFilter(){
             .filter(area => area)
         )];
 
-    areas.sort();
+    const order = [
+    "上野",
+    "池袋",
+    "新宿",
+    "水道橋",
+    "銀座",
+    "大手町",
+    "新橋",
+    "23区北部",
+    "23区南部",
+    "23区東部",
+    "23区西部",
+    "西東京"
+    "神奈川",
+    "千葉",
+    "北関東",
+    "東北",
+    "中部",
+    "関西",
+    "九州",
+];
+
+areas.sort((a,b)=>{
+    return order.indexOf(a) - order.indexOf(b);
+});
 
     areas.forEach(area => {
 
