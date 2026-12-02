@@ -61,7 +61,7 @@ fetch('data.csv')
 
         const cols = rows[i].split(',');
 
-        if(cols.length < 10) continue;
+        if(cols.length < 11) continue;
 
         shops.push({
             no: cols[0]?.trim(),
@@ -225,15 +225,15 @@ function drawList(shopsToShow){
         ${shop.address}
     </div>
 
-    <div>
-画像: ${shop.image}
+ <div>
+画像: [${shop.image}]
 </div>
 
-    ${shop.image ?
-    `
-    <img
-        src="${shop.image}"
-        class="shop-image">
+<img
+    src="${shop.image}"
+    class="shop-image"
+    onerror="this.style.border='3px solid red';console.log(this.src)">
+
     `
     : ""}
 
