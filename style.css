@@ -80,3 +80,10 @@ h1{
     margin-top:8px;
     font-size:14px;
 }
+
+#stats{
+    margin:10px;
+    padding:10px;
+    background:white;
+    border-radius:10px;
+}
