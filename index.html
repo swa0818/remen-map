@@ -33,6 +33,8 @@ placeholder="店名検索">
 
 <div id="map"></div>
 
+<div id="stats"></div>
+    
 <div id="list"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -169,7 +171,7 @@ function filterShops(){
 
             const visitedMatch =
                 !visitedOnly ||
-                shop.visited === "TRUE";
+                isVisited(shop);
 
             return (
                 nameMatch &&
@@ -184,7 +186,20 @@ function filterShops(){
 }
 
 function drawList(shopsToShow){
+    
+    const total = shops.length;
 
+    const visited =
+        shops.filter(
+            shop => isVisited(shop)
+        ).length;
+
+    document.getElementById('stats')
+    .innerHTML = `
+    来店済 ${visited}件 /
+    全${total}件
+    `;
+    
     const list =
         document.getElementById("list");
 
@@ -212,11 +227,15 @@ function drawList(shopsToShow){
             </div>
 
             <div class="visited">
-                <input
-                    type="checkbox"
-                    disabled
-                    ${shop.visited === "TRUE" ? "checked" : ""}>
-                来店済
+                 <label>
+                    <input
+                        type="checkbox"
+                        
+            onchange="toggleVisited('${shop.no}')"
+                        ${isVisited(shop) ? 
+            "checked" : ""}>
+                    来店済
+                </label>
             </div>
 
             ${shop.note ?
@@ -243,7 +262,36 @@ function drawList(shopsToShow){
         `;
 
     });
+function isVisited(shop){
 
+    const saved =
+        localStorage.getItem(
+            "visited_" + shop.no
+        );
+
+    if(saved !== null){
+        return saved === "true";
+    }
+
+    return shop.visited === "TRUE";
+}
+
+function toggleVisited(shopNo){
+
+    const key =
+        "visited_" + shopNo;
+
+    const current =
+        localStorage.getItem(key);
+
+    if(current === "true"){
+        localStorage.setItem(key,false);
+    }else{
+        localStorage.setItem(key,true);
+    }
+
+    filterShops();
+}
 }
 
 </script>
